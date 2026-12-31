@@ -50,6 +50,13 @@ services:
       - type: volume
         source: mise-state
         target: /home/${UNAME:-vscode}/.local/state/mise
+      # VS Code Server の本体・拡張機能・接続トークンも Docker Volume に置く（ホストと共有しない）。
+      # VS Code は接続トークンを読み取り専用（0400）で作ってから中身を書く。Docker Desktop for Mac の
+      # bind mount ではこの書き込みが Permission denied になり、VS Code がコンテナに接続できない。
+      # 持ち主は Dockerfile で作ったディレクトリのものが、初回作成時に volume へ写る。
+      - type: volume
+        source: vscode-server
+        target: /home/${UNAME:-vscode}/.vscode-server
       # ホストの docker.sock を docker-host.sock としてマウントする。
       # Feature docker-socket の docker-sock-proxy（s6 の longrun, socat）が
       # /var/run/docker.sock を root:docker 0660 で作って中継するため、
@@ -190,3 +197,5 @@ volumes:
     # 実際の volume 名: <プロジェクト名>_mise-config
   mise-state:
     # 実際の volume 名: <プロジェクト名>_mise-state
+  vscode-server:
+    # 実際の volume 名: <プロジェクト名>_vscode-server

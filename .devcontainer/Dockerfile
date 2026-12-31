@@ -65,6 +65,8 @@ RUN NPM_PATH="$(find /mise/installs/node -mindepth 3 -maxdepth 3 -path '*/bin/np
 #    uv tools の shebang 等を新しいホームへ書き換える
 # 3. UID・主グループ・補助グループ（supervisor, docker）を揃え、ダミーのグループを消す
 # 4. sudoers、MDC_REPO_ROOT ディレクトリ、env.sh への追記、所有権を揃える
+#    ~/.vscode-server は named volume のマウント先。ここで作っておかないと volume が root 所有になり、
+#    VS Code Server が書き込めない
 #
 # docker.sock の GID はここでは扱わない。ホストのソケットは /var/run/docker-host.sock に
 # マウントし、ベースの docker-sock-proxy（socat）が /var/run/docker.sock を root:docker で中継する。
@@ -94,7 +96,7 @@ RUN /usr/local/bin/setup-group.sh "${GNAME}" "${GID}" && \
     fi && \
     echo "${UNAME} ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/mdc-user && \
     chmod 0440 /etc/sudoers.d/mdc-user && \
-    mkdir -p "/home/${UNAME}/${MDC_REPO_ROOT}" && \
+    mkdir -p "/home/${UNAME}/${MDC_REPO_ROOT}" "/home/${UNAME}/.vscode-server" && \
     { \
       echo "export MDC_COMPOSE_PROJECT_NAME=${MDC_COMPOSE_PROJECT_NAME}"; \
       echo "export PLAYWRIGHT_MCP_PORT=9001"; \
