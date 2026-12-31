@@ -60,7 +60,11 @@ jobs:
       - name: Prepare (as pre-build.sh does)
         run: |
           set -euo pipefail
-          docker volume create repos
+          # ホストの設定がコンテナから見えるかの目印。1ファイルの bind mount は、起動後に git config で
+          # 書き換えると（別のファイルに置き換わるので）コンテナに届かないため、起動前に書く
+          git config --global mdc.ci-marker from-host
+          # setup.sh が repos volume と、bind mount するホスト側のファイル・ディレクトリを作る
+          ./.devcontainer/host-scripts/setup.sh
           ./.devcontainer/host-scripts/generate-env.sh
           ./.devcontainer/host-scripts/generate-repos-mounts.sh --startup
           ./.devcontainer/host-scripts/prepare-mdc-image.sh
@@ -136,15 +140,13 @@ jobs:
 
       - name: Check ~/.vscode-server is a volume the user can write to
         # VS Code は接続トークンを 0400 で作ってから書く。Mac の bind mount ではこれが失敗するので、
-        # setup.sh が作る重ね（docker-compose.dev-vm.yml・devcontainer.json）でも bind mount に戻らないことを見る
+        # bind mount に戻らないことを見る
         run: |
           set -euo pipefail
-          ./.devcontainer/host-scripts/setup.sh >/dev/null
           target="/home/$(whoami)/.vscode-server"
           cd .devcontainer
-          docker compose -f docker-compose.yml -f docker-compose.dev-vm.yml -f docker-compose.repos.yml config --format json \
+          docker compose -f docker-compose.yml -f docker-compose.repos.yml config --format json \
             | jq -e --arg t "${target}" '[.services.dev.volumes[] | select(.target == $t) | .type] == ["volume"]'
-          if grep -n 'vscode-server' devcontainer.json; then echo "ERROR: devcontainer.json mounts ~/.vscode-server" >&2; exit 1; fi
           test "$(docker compose exec -T dev stat -c %U "${target}")" = "$(whoami)"
           docker compose exec -T -u "$(whoami)" dev sh -c '
             set -e
@@ -154,6 +156,14 @@ jobs:
             test "$(stat -c %a "$f")" = 400
             test "$(cat "$f")" = token
             rm -f "$f"'
+
+      - name: Check the host settings are mounted from docker-compose.yml only
+        # VS Code と ./bin/dc は同じ docker-compose.yml を読む。devcontainer.json に mounts を書き足すと
+        # 二重の管理に戻るので止める。ホストの ~/.gitconfig（Prepare で目印を書いた）が見えることも確かめる
+        run: |
+          set -euo pipefail
+          if grep -n '"mounts"' .devcontainer/devcontainer.json; then echo "ERROR: put mounts in docker-compose.yml, not in devcontainer.json" >&2; exit 1; fi
+          test "$(./bin/dc exec -T dev git config --global mdc.ci-marker | tr -d '\r')" = from-host
 
       - name: Check bin/dc exec enters as the host user
         # Linux VM の入り方（./bin/dc exec）。コマンド側の -u（id -u）を、bin/dc 自身の

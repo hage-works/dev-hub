@@ -22,11 +22,15 @@ DEVCONTAINER_DIR="${SCRIPT_DIR}/../.devcontainer"
 # デフォルトユーザーの設定（UNAME が未定義の場合は whoami を使用）
 USER="${UNAME:-$(whoami)}"
 
+# docker-compose.yml のマウントが使うホストのホーム。以前の generate-env.sh が作った .env には
+# HOST_HOME が無いので、そのままでも down や exec が通るように補う
+export HOST_HOME="${HOST_HOME:-${HOME}}"
+
 # .devcontainer ディレクトリに移動
 cd "${DEVCONTAINER_DIR}"
 
 # docker compose コマンドの基本形
-COMPOSE_CMD="docker compose -f docker-compose.yml -f docker-compose.dev-vm.yml -f docker-compose.repos.yml"
+COMPOSE_CMD="docker compose -f docker-compose.yml -f docker-compose.repos.yml"
 
 # VSCodeコンテナ検出関数
 check_vscode_container() {

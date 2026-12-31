@@ -18,7 +18,6 @@ Thumbs.db
 .devcontainer/devcontainer.json
 # devcontainer up が上の生成物から作る lock。完成品の Feature の lock は .devcontainer/image/ にあり、そちらはコミットする
 .devcontainer/devcontainer-lock.json
-.devcontainer/docker-compose.dev-vm.yml
 .devcontainer/tmp/
 .devcontainer/mdc-image
 .devcontainer/mdc-port-offset
