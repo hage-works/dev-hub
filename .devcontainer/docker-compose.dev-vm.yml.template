@@ -82,7 +82,3 @@ services:
         source: __HOME__/.codex
         target: /home/${UNAME:-vscode}/.codex
         consistency: cached
-      - type: bind
-        source: __HOME__/.vscode-server
-        target: /home/${UNAME:-vscode}/.vscode-server
-        consistency: cached

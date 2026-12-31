@@ -134,6 +134,27 @@ jobs:
           in_dev 'test -d ~/repos-legacy && test ! -L ~/repos'
           echo "the old repos volume is at ~/repos-legacy, and ~/repos is a directory of links"
 
+      - name: Check ~/.vscode-server is a volume the user can write to
+        # VS Code は接続トークンを 0400 で作ってから書く。Mac の bind mount ではこれが失敗するので、
+        # setup.sh が作る重ね（docker-compose.dev-vm.yml・devcontainer.json）でも bind mount に戻らないことを見る
+        run: |
+          set -euo pipefail
+          ./.devcontainer/host-scripts/setup.sh >/dev/null
+          target="/home/$(whoami)/.vscode-server"
+          cd .devcontainer
+          docker compose -f docker-compose.yml -f docker-compose.dev-vm.yml -f docker-compose.repos.yml config --format json \
+            | jq -e --arg t "${target}" '[.services.dev.volumes[] | select(.target == $t) | .type] == ["volume"]'
+          if grep -n 'vscode-server' devcontainer.json; then echo "ERROR: devcontainer.json mounts ~/.vscode-server" >&2; exit 1; fi
+          test "$(docker compose exec -T dev stat -c %U "${target}")" = "$(whoami)"
+          docker compose exec -T -u "$(whoami)" dev sh -c '
+            set -e
+            mkdir -p ~/.vscode-server/data/Machine
+            f=~/.vscode-server/data/Machine/.ci-token
+            (umask 377; echo token > "$f")
+            test "$(stat -c %a "$f")" = 400
+            test "$(cat "$f")" = token
+            rm -f "$f"'
+
       - name: Check bin/dc exec enters as the host user
         # Linux VM の入り方（./bin/dc exec）。コマンド側の -u（id -u）を、bin/dc 自身の
         # -u の指定と取り違えないこと（取り違えると -u を足さず root で入る）

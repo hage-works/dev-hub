@@ -41,7 +41,6 @@
     "source=__HOME__/.tmux.conf,target=/home/__UNAME__/.tmux.conf,type=bind,consistency=cached",
     "source=__HOME__/.tmux,target=/home/__UNAME__/.tmux,type=bind,consistency=cached",
     "source=__HOME__/.codex,target=/home/__UNAME__/.codex,type=bind,consistency=cached",
-    "source=__HOME__/.vscode-server,target=/home/__UNAME__/.vscode-server,type=bind,consistency=cached",
   ],
 
   "customizations": {

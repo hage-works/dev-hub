@@ -69,7 +69,6 @@ BIND_MOUNT_FILES=(
 # __HOME__/.local/state/claude
 # __HOME__/.codex
 # __HOME__/.tmux
-# __HOME__/.vscode-server
 BIND_MOUNT_DIRS=(
   ~/.git
   ~/.ssh
@@ -87,7 +86,6 @@ BIND_MOUNT_DIRS=(
   ~/.local/state/claude
   ~/.codex
   ~/.tmux
-  ~/.vscode-server
 )
 
 for A_BIND_MOUNT_DIR in "${BIND_MOUNT_DIRS[@]}"; do
