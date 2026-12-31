@@ -64,6 +64,90 @@ services:
       - type: bind
         source: /var/run/docker.sock
         target: /var/run/docker-host.sock
+      # ホストのユーザー設定・ツールの状態。VS Code と ./bin/dc の両方がここだけを読む
+      # （devcontainer.json の mounts には書かない）。HOST_HOME は generate-env.sh が .env に書く。
+      # 増やす・減らすときは、ホスト側を先に作る host-scripts/setup.sh の一覧もそろえる。
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.bash_history
+        target: /home/${UNAME:-vscode}/.bash_history
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.git
+        target: /home/${UNAME:-vscode}/.git
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.ssh
+        target: /home/${UNAME:-vscode}/.ssh
+        consistency: cached
+      # code-server などが読む秘密の置き場所（リポジトリ・イメージには入れない）
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.secrets
+        target: /home/${UNAME:-vscode}/.secrets
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.gitconfig
+        target: /home/${UNAME:-vscode}/.gitconfig
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.aws
+        target: /home/${UNAME:-vscode}/.aws
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.gemini
+        target: /home/${UNAME:-vscode}/.gemini
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.claude
+        target: /home/${UNAME:-vscode}/.claude
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.claude.json
+        target: /home/${UNAME:-vscode}/.claude.json
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.cursor
+        target: /home/${UNAME:-vscode}/.cursor
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.config/code-server
+        target: /home/${UNAME:-vscode}/.config/code-server
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.config/gh
+        target: /home/${UNAME:-vscode}/.config/gh
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.config/gcloud
+        target: /home/${UNAME:-vscode}/.config/gcloud
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.config/atuin
+        target: /home/${UNAME:-vscode}/.config/atuin
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.local/share/atuin
+        target: /home/${UNAME:-vscode}/.local/share/atuin
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.local/share/code-server
+        target: /home/${UNAME:-vscode}/.local/share/code-server
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.local/state/claude
+        target: /home/${UNAME:-vscode}/.local/state/claude
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.tmux.conf
+        target: /home/${UNAME:-vscode}/.tmux.conf
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.tmux
+        target: /home/${UNAME:-vscode}/.tmux
+        consistency: cached
+      - type: bind
+        source: ${HOST_HOME:?run host-scripts/pre-build.sh}/.codex
+        target: /home/${UNAME:-vscode}/.codex
+        consistency: cached
     working_dir: /home/${UNAME:-vscode}/${MDC_REPO_ROOT:-dev-hub}
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

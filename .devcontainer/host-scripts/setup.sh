@@ -36,15 +36,14 @@ esac
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # バインドマウントに備えて、ディレクトリとファイル準備
 # 参考: 
-#   <MDC_REPO_ROOT>/.devcontainer/devcontainer.json.template
-#   <MDC_REPO_ROOT>/.devcontainer/docker-compose.dev-vm.yml.template
+#   <MDC_REPO_ROOT>/.devcontainer/docker-compose.yml の volumes
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # Files
-# __HOME__/.bash_history
-# __HOME__/.gitconfig
-# __HOME__/.claude.json
-# __HOME__/.tmux.conf
+# ~/.bash_history
+# ~/.gitconfig
+# ~/.claude.json
+# ~/.tmux.conf
 BIND_MOUNT_FILES=(
   ~/.bash_history
   ~/.gitconfig
@@ -53,22 +52,22 @@ BIND_MOUNT_FILES=(
 )
 
 # Directories
-# __HOME__/.git
-# __HOME__/.ssh
-# __HOME__/.secrets
-# __HOME__/.aws
-# __HOME__/.gemini
-# __HOME__/.claude
-# __HOME__/.cursor
-# __HOME__/.config/code-server
-# __HOME__/.config/gh
-# __HOME__/.config/gcloud
-# __HOME__/.config/atuin
-# __HOME__/.local/share/atuin
-# __HOME__/.local/share/code-server
-# __HOME__/.local/state/claude
-# __HOME__/.codex
-# __HOME__/.tmux
+# ~/.git
+# ~/.ssh
+# ~/.secrets
+# ~/.aws
+# ~/.gemini
+# ~/.claude
+# ~/.cursor
+# ~/.config/code-server
+# ~/.config/gh
+# ~/.config/gcloud
+# ~/.config/atuin
+# ~/.local/share/atuin
+# ~/.local/share/code-server
+# ~/.local/state/claude
+# ~/.codex
+# ~/.tmux
 BIND_MOUNT_DIRS=(
   ~/.git
   ~/.ssh
@@ -102,20 +101,16 @@ done
 # リポジトリ名を取得（ディレクトリ名から）
 MDC_REPO_ROOT=$(basename "${REPOSITORY_ROOT}")
 
-# devcontainer.jsonのみ生成（UNAMEとHOMEとPLATFORMとMDC_REPO_ROOTを置換）
+# devcontainer.jsonのみ生成（UNAMEとPLATFORMとMDC_REPO_ROOTを置換）
 sed -e "s/__UNAME__/$(whoami)/g" \
-    -e "s|__HOME__|${HOME}|g" \
     -e "s|__PLATFORM__|${PLATFORM}|g" \
     -e "s|__MDC_REPO_ROOT__|${MDC_REPO_ROOT}|g" \
     ./.devcontainer/devcontainer.json.template > ./.devcontainer/devcontainer.json
-# docker-compose.dev-vm.ymlのみ生成（HOMEを置換）
-sed -e "s|__HOME__|${HOME}|g" \
-    ./.devcontainer/docker-compose.dev-vm.yml.template > ./.devcontainer/docker-compose.dev-vm.yml
+# 以前の setup.sh が作っていた生成物。マウントは docker-compose.yml にまとめたので、残っていたら消す
+rm -f ./.devcontainer/docker-compose.dev-vm.yml
 
-
-echo "✅ devcontainer.json, docker-compose.dev-vm.yml generated:"
+echo "✅ devcontainer.json generated:"
 cat ./.devcontainer/devcontainer.json
-cat ./.devcontainer/docker-compose.dev-vm.yml
 # 共有するリポジトリのマウント（無いときだけ作る。作り直すのは generate-repos-mounts.sh を直接打ったときだけ）
 ./.devcontainer/host-scripts/generate-repos-mounts.sh --startup
 
