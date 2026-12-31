@@ -48,17 +48,7 @@
     "vscode": {
       "extensions": [
         "EditorConfig.EditorConfig",
-        "ms-azuretools.vscode-docker",
-        "4ops.terraform",
-        "GitHub.vscode-pull-request-github",
-        "Anthropic.claude-code",
-        "google.gemini-cli-vscode-ide-companion",
-        "Google.geminicodeassist",
-        "bierner.markdown-mermaid",
-        "ms-python.python",
-        "antfu.browse-lite",
-        "ms-vscode-remote.remote-containers",
-        "openai.chatgpt"
+        "ms-vscode-remote.remote-containers"
       ],
       "settings": {
         "terminal.integrated.defaultProfile.linux": "bash",
