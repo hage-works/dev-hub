@@ -1,0 +1,133 @@
+# CI だけで使う、Pod がノードに縛られずに戻ってくるかを確かめるマニフェスト（kind のクラスタに置く）。
+# pod.yaml との違いは、PVC を使わないこと。Pod を作り直すと中身は全部なくなり、次のものだけで元の状態に戻る:
+#   - 作業場所: Git（workspace-repos の Feature が起動のたびに clone する）
+#   - GitHub のトークン: Secret mdc-secrets のキー github-token（この試験では置かない。無ければサインインせずに clone する）
+#   - SSH のホスト鍵: Secret mdc-ssh-host-keys（起動のたびに sshd の Feature が写す。試験が鍵を作って置く）
+#   - Claude のログイン: Secret mdc-claude-login のキー login.json（サイドカーが、更新のたびに書き戻す）
+# Secret に書けるトークンはサイドカーにだけ置く。Claude が作業するコンテナには置かない。
+# __REPOS__ は restart-test.sh が置き換える。
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mdc-claude-login
+---
+# 最初は空。Git から入れない（クラスタの中で書き換わるので、SealedSecret や Argo CD の管理に置くと戻されてしまう）
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mdc-claude-login
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: mdc-claude-login
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [mdc-claude-login]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: mdc-claude-login
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: mdc-claude-login
+subjects:
+  - kind: ServiceAccount
+    name: mdc-claude-login
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mdc
+  labels:
+    app: mdc
+spec:
+  serviceAccountName: mdc-claude-login
+  automountServiceAccountToken: false
+  securityContext:
+    fsGroup: 10000
+  containers:
+    - name: mdc
+      image: mdc-pod:test
+      imagePullPolicy: Never
+      env:
+        - name: UNAME
+          value: mdc
+        - name: GNAME
+          value: mdc
+        - name: MDC_REPO_ROOT
+          value: ws
+        - name: MDC_WORKSPACE_REPOS
+          value: "__REPOS__"
+        - name: MDC_CLAUDE_SESSION_NAME
+          value: pod-test
+        - name: MDC_CLAUDE_PERMISSION_MODE
+          value: auto
+        - name: CLAUDE_CONFIG_DIR
+          value: /home/mdc/.claude
+      volumeMounts:
+        - name: workspace
+          mountPath: /home/mdc/ws
+        - name: claude-config
+          mountPath: /home/mdc/.claude
+        - name: claude-login
+          mountPath: /etc/mdc-claude-login
+          readOnly: true
+        - name: ssh-host-keys
+          mountPath: /etc/mdc-sshd-host-keys
+          readOnly: true
+        # 試験では Claude のログインを持てないので、claude を代わりのスクリプトに替える
+        - name: claude-stand-in
+          mountPath: /home/mdc/.local/bin/claude
+          subPath: claude
+    - name: save-claude-login
+      image: mdc-pod:test
+      imagePullPolicy: Never
+      command: [/usr/local/share/mdc-features/claude-remote-control/save-login.sh]
+      env:
+        - name: CLAUDE_CONFIG_DIR
+          value: /home/mdc/.claude
+        - name: MDC_CLAUDE_LOGIN_SECRET
+          value: mdc-claude-login
+      volumeMounts:
+        - name: claude-config
+          mountPath: /home/mdc/.claude
+          readOnly: true
+        - name: service-account
+          mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          readOnly: true
+  volumes:
+    - name: workspace
+      emptyDir: {}
+    - name: claude-config
+      emptyDir: {}
+    - name: claude-login
+      secret:
+        secretName: mdc-claude-login
+    - name: ssh-host-keys
+      secret:
+        secretName: mdc-ssh-host-keys
+        defaultMode: 0400
+    - name: claude-stand-in
+      configMap:
+        name: claude-stand-in
+        defaultMode: 0755
+    - name: service-account
+      projected:
+        sources:
+          - serviceAccountToken:
+              path: token
+          - configMap:
+              name: kube-root-ca.crt
+              items:
+                - key: ca.crt
+                  path: ca.crt
+          - downwardAPI:
+              items:
+                - path: namespace
+                  fieldRef:
+                    fieldPath: metadata.namespace
