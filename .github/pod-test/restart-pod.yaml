@@ -87,6 +87,13 @@ spec:
           value: mdc
         - name: MDC_REPO_ROOT
           value: ws
+        # 待ち受けるポートは、Pod を置く側（このマニフェスト）が決める
+        - name: MDC_SSHD_PORT
+          value: "2222"
+        - name: MDC_CODE_SERVER_PORT
+          value: "4035"
+        - name: PROCESS_COMPOSE_PORT
+          value: "4040"
         - name: MDC_WORKSPACE_REPOS
           value: "__REPOS__"
         - name: MDC_CLAUDE_SESSION_NAME

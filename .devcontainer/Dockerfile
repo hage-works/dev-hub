@@ -99,8 +99,11 @@ RUN /usr/local/bin/setup-group.sh "${GNAME}" "${GID}" && \
     mkdir -p "/home/${UNAME}/${MDC_REPO_ROOT}" "/home/${UNAME}/.vscode-server" && \
     { \
       echo "export MDC_COMPOSE_PROJECT_NAME=${MDC_COMPOSE_PROJECT_NAME}"; \
-      echo "export PLAYWRIGHT_MCP_PORT=9001"; \
       echo "export PLAYWRIGHT_MCP_BROWSER=chromium"; \
+      echo "# コンテナの環境変数を引き継がないシェル（su - や SSH）では、ポートの番号をリポジトリから読む"; \
+      echo "ports_env=/home/${UNAME}/${MDC_REPO_ROOT}/.devcontainer/ports.env"; \
+      echo 'if [ -z "${PROCESS_COMPOSE_PORT:-}" ] && [ -r "${ports_env}" ]; then set -a; . "${ports_env}"; set +a; fi'; \
+      echo "unset ports_env"; \
     } >> "/home/${UNAME}/env.sh" && \
     echo "export MDC_COMPOSE_PROJECT_NAME=${MDC_COMPOSE_PROJECT_NAME}" >> /root/env.sh && \
     chown -R "${UID}:${GID}" "/home/${UNAME}" /var/lib/redis /data /usr/src/app
@@ -111,10 +114,7 @@ RUN /usr/local/bin/setup-group.sh "${GNAME}" "${GID}" && \
 # provision-mise-runtime.sh（mise ツールの入れ直し）が参照する compose プロジェクト名
 ENV MDC_COMPOSE_PROJECT_NAME=${MDC_COMPOSE_PROJECT_NAME}
 
-# dev-hub 固有: workloads/supervisord/conf.d/playwright-mcp.conf が %(ENV_PLAYWRIGHT_MCP_PORT)s を使う。
-# supervisord は未定義の ENV を参照すると設定の読み込みに失敗するため、ここで定義する。
-# 9000番台: Private services（container-internal only、EXPOSE しない）
-ENV PLAYWRIGHT_MCP_PORT=9001
+# ポートの番号は ports.env に書き、docker-compose.yml がコンテナに渡す。イメージには書かない。
 ENV PLAYWRIGHT_MCP_BROWSER=chromium
 
 ENV JAVA_HOME="/home/${UNAME}/.sdkman/candidates/java/current"
@@ -122,6 +122,6 @@ ENV PATH="/home/${UNAME}/.sdkman/candidates/java/current/bin:/home/${UNAME}/.loc
 
 WORKDIR /home/${UNAME}/${MDC_REPO_ROOT}
 
-# ENTRYPOINT ["/init"]（s6-overlay）と EXPOSE はベースから引き継ぐ。
+# ENTRYPOINT ["/init"]（s6-overlay）はベースから引き継ぐ。
 # /init（s6-overlay）は root で起動する必要があるため、最後の USER は root のままにする（DL3002）。
-# 公開ポートは docker-compose.yml の ports が正本。
+# 公開ポートは docker-compose.yml の ports、番号は ports.env が正本。

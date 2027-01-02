@@ -41,7 +41,7 @@
 
 ## 両方の道をこのマシンで確かめる
 
-`.devcontainer/host-scripts/verify-mdc-image-choice.sh` が、手元ビルドと事前ビルドを1回ずつ流して確かめます。いま使っている clone とコンテナには触りません（一時フォルダの clone を、別の compose プロジェクト名 `mdc-verify--mdc` と別のポート（code-server は 4335）で起動し、終わったら止めて消します）。
+`.devcontainer/host-scripts/verify-mdc-image-choice.sh` が、手元ビルドと事前ビルドを1回ずつ流して確かめます。いま使っている clone とコンテナには触りません（一時フォルダの clone を、別の compose プロジェクト名 `mdc-verify--mdc` と別のポート（`ports.env` の番号 + 300）で起動し、終わったら止めて消します）。
 
 ```bash
 ./.devcontainer/host-scripts/verify-mdc-image-choice.sh
@@ -51,7 +51,7 @@
 
 ## 実行時に変える値
 
-Feature のポートなどは、コンテナの環境変数で起動時に変えられます（例：code-server の `MDC_CODE_SERVER_PORT`、既定 4035）。`devcontainer.json` の `containerEnv` などは Compose では効かないので、`docker-compose.yml` の `environment` に書きます。
+ポートの番号は `../ports.env` に書きます。ベースと Feature は既定の番号を持たず、起動のときにコンテナの環境変数（例：code-server は `MDC_CODE_SERVER_PORT`）を読みます。ほかの値も、コンテナの環境変数で起動時に変えられます。`devcontainer.json` の `containerEnv` などは Compose では効かないので、`docker-compose.yml` の `environment` に書きます。
 
 ## Feature を増やす・版を上げる
 
