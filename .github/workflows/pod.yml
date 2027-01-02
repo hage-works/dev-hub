@@ -89,3 +89,6 @@ jobs:
 
       - name: Run the Pod and check it from outside
         run: ./.github/pod-test/test.sh
+
+      - name: Make the Pod again without a volume and check that it comes back by itself
+        run: ./.github/pod-test/restart-test.sh

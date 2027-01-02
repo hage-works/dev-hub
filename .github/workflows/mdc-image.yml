@@ -86,6 +86,9 @@ jobs:
             if [ "${VARIANT}" = mdc-pod ]; then
               test -f /etc/supervisor/features.d/sshd.conf
               test -x /usr/local/share/mdc-features/sshd/start.sh
+              test -f /etc/supervisor/features.d/workspace-repos.conf
+              test -f /etc/supervisor/features.d/claude-remote-control.conf
+              test -x /usr/local/share/mdc-features/claude-remote-control/save-login.sh
             fi
             echo "contract $(cat /etc/mdc/contract), Features of ${VARIANT} present"
           '
