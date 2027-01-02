@@ -1,9 +1,9 @@
 {
   "features": {
-    "ghcr.io/monolithic-dev-container/features/code-server:1": {
-      "version": "1.0.0",
-      "resolved": "ghcr.io/monolithic-dev-container/features/code-server@sha256:1be1cdba3bbf1d7ebb70f2f6ca8f9dddd38c9a4e699b5d2e8992e7a8f6ab1561",
-      "integrity": "sha256:1be1cdba3bbf1d7ebb70f2f6ca8f9dddd38c9a4e699b5d2e8992e7a8f6ab1561"
+    "ghcr.io/monolithic-dev-container/features/code-server:2": {
+      "version": "2.0.0",
+      "resolved": "ghcr.io/monolithic-dev-container/features/code-server@sha256:8c87eb5946a814c8be437811a07322db6cf018015715f5ced48da663b564925d",
+      "integrity": "sha256:8c87eb5946a814c8be437811a07322db6cf018015715f5ced48da663b564925d"
     },
     "ghcr.io/monolithic-dev-container/features/docker-socket:1": {
       "version": "1.0.0",

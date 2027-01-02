@@ -20,14 +20,14 @@
   //   - 環境変数 MDC_WORKSPACE_REPOS（clone するリポジトリ）と、Secret のファイル /etc/mdc-secrets/github-token（GitHub のトークン）
   //   - 環境変数 MDC_CLAUDE_SESSION_NAME・MDC_CLAUDE_PERMISSION_MODE と、Secret のファイル /etc/mdc-claude-login/login.json（Claude のログイン）
   "name": "mdc-pod",
-  "image": "ghcr.io/monolithic-dev-container/base@sha256:47baf1153f33b68940aac27cdcab2bc23c0d3693fcefdd65c8d1c1d310b711a7",
+  "image": "ghcr.io/monolithic-dev-container/base@sha256:9f9b36f3579056e0c5b57cd64f0e4b742829cc8a34706cf23aa7d9b27239ab42",
   "features": {
     // ブラウザから使う。ポートは Pod の環境変数 MDC_CODE_SERVER_PORT で渡す
-    "ghcr.io/monolithic-dev-container/features/code-server:1": {},
+    "ghcr.io/monolithic-dev-container/features/code-server:2": {},
     // Mac の VS Code などから SSH で入る。ポートは Pod の環境変数 MDC_SSHD_PORT で渡す。公開鍵は Secret を
     // /etc/mdc-sshd/authorized_keys に置いて渡す。
     // ホスト鍵は、/etc/mdc-sshd-host-keys にあれば写し、無ければ起動時に /var/lib/mdc-sshd に作る
-    "ghcr.io/monolithic-dev-container/features/sshd:1": {
+    "ghcr.io/monolithic-dev-container/features/sshd:2": {
       "authorizedKeysFile": "/etc/mdc-sshd/authorized_keys"
     },
     // 起動のたびに、GitHub のトークンで gh と git を使えるようにし、MDC_WORKSPACE_REPOS のリポジトリを clone する
