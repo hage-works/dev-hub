@@ -50,6 +50,32 @@ spec:
   automountServiceAccountToken: false
   securityContext:
     fsGroup: 10000
+  initContainers:
+    - name: save-claude-login
+      image: mdc-pod:test
+      imagePullPolicy: Never
+      # サイドカー（restartPolicy: Always の initContainer）。mdc が終わってから止まるので、終わり際の更新も書き戻す
+      restartPolicy: Always
+      securityContext:
+        runAsUser: 10000
+        runAsGroup: 10000
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+      command: [/usr/local/share/mdc-features/claude-remote-control/save-login.sh]
+      env:
+        - name: CLAUDE_CONFIG_DIR
+          value: /home/mdc/.claude
+        - name: MDC_CLAUDE_LOGIN_SECRET
+          value: mdc-claude-login
+      volumeMounts:
+        - name: claude-config
+          mountPath: /home/mdc/.claude
+          readOnly: true
+        - name: service-account
+          mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          readOnly: true
   containers:
     - name: mdc
       image: mdc-pod:test
@@ -84,22 +110,6 @@ spec:
         - name: claude-stand-in
           mountPath: /home/mdc/.local/bin/claude
           subPath: claude
-    - name: save-claude-login
-      image: mdc-pod:test
-      imagePullPolicy: Never
-      command: [/usr/local/share/mdc-features/claude-remote-control/save-login.sh]
-      env:
-        - name: CLAUDE_CONFIG_DIR
-          value: /home/mdc/.claude
-        - name: MDC_CLAUDE_LOGIN_SECRET
-          value: mdc-claude-login
-      volumeMounts:
-        - name: claude-config
-          mountPath: /home/mdc/.claude
-          readOnly: true
-        - name: service-account
-          mountPath: /var/run/secrets/kubernetes.io/serviceaccount
-          readOnly: true
   volumes:
     - name: workspace
       emptyDir: {}
