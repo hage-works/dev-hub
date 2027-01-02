@@ -30,7 +30,12 @@ export HOST_HOME="${HOST_HOME:-${HOME}}"
 cd "${DEVCONTAINER_DIR}"
 
 # docker compose コマンドの基本形
-COMPOSE_CMD="docker compose -f docker-compose.yml -f docker-compose.repos.yml"
+# ポートの番号は ports.env から読む。.env がまだ無い・以前の generate-env.sh が作ったままでも、down や exec が通る
+COMPOSE_CMD="docker compose --env-file ports.env"
+if [ -f .env ]; then
+  COMPOSE_CMD="${COMPOSE_CMD} --env-file .env"
+fi
+COMPOSE_CMD="${COMPOSE_CMD} -f docker-compose.yml -f docker-compose.repos.yml"
 
 # VSCodeコンテナ検出関数
 check_vscode_container() {

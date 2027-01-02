@@ -4,7 +4,7 @@
 
 ベースイメージの `mdc-layered.conf` が、次の順に読みます。後に読んだ同じ `[program:<name>]` のキーが勝ちます。
 
-1. `/etc/supervisor/features.d/*.conf`：Feature が入れたサービス（code-server は Feature `ghcr.io/monolithic-dev-container/features/code-server` が入れる。ポートの既定は 4035）
+1. `/etc/supervisor/features.d/*.conf`：Feature が入れたサービス（code-server は Feature `ghcr.io/monolithic-dev-container/features/code-server` が入れる。ポートは `.devcontainer/ports.env` の `MDC_CODE_SERVER_PORT`）
 2. `conf.d/*.conf`：このディレクトリ
 
 Feature のサービスの値を1つだけ変えたいときは、`conf.d/` に同じ `[program:<name>]` とそのキーだけを書きます。`project.conf` を置くと、ベースは旧来の1ファイルの形として扱い、Feature と `conf.d/` を読まなくなるので置きません。

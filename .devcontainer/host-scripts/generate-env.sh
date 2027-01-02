@@ -24,7 +24,7 @@ if [ -z "${MDC_COMPOSE_PROJECT_NAME:-}" ]; then
   MDC_COMPOSE_PROJECT_NAME="$(printf '%s' "${MDC_REPO_ROOT}" | tr '[:upper:]' '[:lower:]' | sed -e 's/[^a-z0-9_-]/-/g' -e 's/^[^a-z0-9]*//')--mdc"
 fi
 
-# ホストに公開するポートは「既定のポート + オフセット」。
+# ホストに公開するポートは「ports.env の番号 + オフセット」。
 # 同じマシンで2つの clone を同時に動かすときは、片方のオフセットを変える。
 # オフセットは環境変数 MDC_PORT_OFFSET か .devcontainer/mdc-port-offset（git 管理外、数字1つ）。既定は 0。
 MDC_PORT_OFFSET="${MDC_PORT_OFFSET:-}"
@@ -36,6 +36,44 @@ case "${MDC_PORT_OFFSET}" in
   ''|*[!0-9]*) echo "ERROR: MDC_PORT_OFFSET must be a non-negative number (got: ${MDC_PORT_OFFSET})" >&2; exit 1 ;;
 esac
 
+{ set +x; } 2>/dev/null
+# ポートの番号は ports.env から読む。1行ずつ読み、シェルとしては実行しない。
+# <変数>=<番号> の行ごとに、.env に <変数>（コンテナの中）と HOST_<変数>（ホスト側）を書く。
+PORTS_FILE=.devcontainer/ports.env
+port_lines=""
+port_errors=""
+while IFS= read -r line || [ -n "${line}" ]; do
+  line="$(printf '%s' "${line}" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+  case "${line}" in ''|'#'*) continue ;; esac
+  name="${line%%=*}"
+  port="${line#*=}"
+  if ! [[ "${line}" =~ ^[A-Z][A-Z0-9_]*= ]]; then
+    port_errors="${port_errors}  ${line}: <変数>=<番号> の形ではありません
+"
+  elif [ -z "${port}" ]; then
+    port_errors="${port_errors}  ${name}: 番号が書いてありません
+"
+  elif ! [[ "${port}" =~ ^[1-9][0-9]{0,4}$ ]] || [ "$((port + MDC_PORT_OFFSET))" -gt 65535 ]; then
+    port_errors="${port_errors}  ${name}: 1〜65535 の番号を書いてください（オフセット ${MDC_PORT_OFFSET} を足した値も。いまは ${port}）
+"
+  else
+    port_lines="${port_lines}${name}=\"${port}\"
+HOST_${name}=\"$((port + MDC_PORT_OFFSET))\"
+"
+  fi
+done < "${PORTS_FILE}"
+if [ -n "${port_errors}" ]; then
+  {
+    echo "ERROR: 使うポートの番号が決まっていません。${PORTS_FILE} に書いてください:"
+    printf '%s' "${port_errors}"
+  } >&2
+  exit 1
+fi
+
+port_lines="$(printf '%s' "${port_lines}")"
+
+set -x
+
 # .envファイルのみ生成
 cat > .devcontainer/.env << EOF
 UID="$(id -u)"
@@ -45,15 +83,7 @@ GNAME="$(id -n -g | sed 's/ /\\u00A0/g')"
 HOST_HOME="${HOME}"
 MDC_REPO_ROOT="${MDC_REPO_ROOT}"
 MDC_COMPOSE_PROJECT_NAME="${MDC_COMPOSE_PROJECT_NAME}"
-MDC_PORT_CODE_SERVER="$((4035 + MDC_PORT_OFFSET))"
-MDC_PORT_SUPERVISORD="$((4222 + MDC_PORT_OFFSET))"
-MDC_PORT_PROCESS_COMPOSE="$((4040 + MDC_PORT_OFFSET))"
-MDC_PORT_DIFIT="$((4025 + MDC_PORT_OFFSET))"
-MDC_PORT_NGINX_DASHBOARD="$((4802 + MDC_PORT_OFFSET))"
-MDC_PORT_REDISINSIGHT="$((4803 + MDC_PORT_OFFSET))"
-MDC_PORT_STATIC_FILE_SERVER="$((4001 + MDC_PORT_OFFSET))"
-MDC_PORT_CCHV="$((4012 + MDC_PORT_OFFSET))"
-MDC_PORT_SLACK_MCP_OAUTH="$((3118 + MDC_PORT_OFFSET))"
+${port_lines}
 EOF
 
 # ホスト Docker daemon の API バージョンを検出

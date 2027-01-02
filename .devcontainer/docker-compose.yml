@@ -151,75 +151,70 @@ services:
     working_dir: /home/${UNAME:-vscode}/${MDC_REPO_ROOT:-dev-hub}
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    # Port Allocation Rule
+    # ホストに公開するポート
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    # 4000番台: MDC Infrastructure ports
-    # 8000番台: Application ports
-    #
-    # ⚠️ 重要: Dockerfile の EXPOSE セクションと同期すること
+    # 番号は ports.env に書く（番号の決め方もそこに書いている）。ここには書かない。
     #
     # 新しいポートを追加する場合:
-    # 1. 4000番台（インフラ）または8000番台（アプリ）から選択
-    # 2. Dockerfile の EXPOSE に追加
-    # 3. 以下に追加（long syntax推奨）。published は "${MDC_PORT_<名前>:-<既定>}" にする
-    # 4. host-scripts/generate-env.sh に MDC_PORT_<名前>（既定 + MDC_PORT_OFFSET）を足す
-    #    （同じマシンで2つの clone を同時に動かすとき、オフセットでホスト側のポートをずらすため）
-    # 5. コンテナを再構築
+    # 1. ports.env に <変数>=<番号> を足す
+    # 2. 以下に追加（long syntax推奨）。target は <変数>、published は HOST_<変数>（それ + MDC_PORT_OFFSET。
+    #    同じマシンで2つの clone を同時に動かすときにずらすため、generate-env.sh が .env に書く）
+    # 3. コンテナを再構築
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     ports:
       # === 4000番台: MDC Infrastructure ===
       # Claude Code History Viewer（process-compose で手動起動、既定は停止）
-      - target: 4012
-        published: "${MDC_PORT_CCHV:-4012}"
+      - target: ${CLAUDE_HISTORY_VIEWER_PORT:?run host-scripts/pre-build.sh}
+        published: "${HOST_CLAUDE_HISTORY_VIEWER_PORT:-${CLAUDE_HISTORY_VIEWER_PORT}}"
         protocol: tcp
         host_ip: 0.0.0.0
         mode: host
 
       # code-server
-      - target: 4035
-        published: "${MDC_PORT_CODE_SERVER:-4035}"
+      - target: ${MDC_CODE_SERVER_PORT:?run host-scripts/pre-build.sh}
+        published: "${HOST_MDC_CODE_SERVER_PORT:-${MDC_CODE_SERVER_PORT}}"
         protocol: tcp
         host_ip: 0.0.0.0
         mode: host
 
       # supervisord
-      - target: 4222
-        published: "${MDC_PORT_SUPERVISORD:-4222}"
+      - target: ${SUPERVISORD_PORT:?run host-scripts/pre-build.sh}
+        published: "${HOST_SUPERVISORD_PORT:-${SUPERVISORD_PORT}}"
         protocol: tcp
         host_ip: 0.0.0.0
         mode: host
 
       # process-compose
-      - target: 4040
-        published: "${MDC_PORT_PROCESS_COMPOSE:-4040}"
+      - target: ${PROCESS_COMPOSE_PORT:?run host-scripts/pre-build.sh}
+        published: "${HOST_PROCESS_COMPOSE_PORT:-${PROCESS_COMPOSE_PORT}}"
         protocol: tcp
         host_ip: 0.0.0.0
         mode: host
 
       # difit
-      - target: 4025
-        published: "${MDC_PORT_DIFIT:-4025}"
+      - target: ${DIFIT_PORT:?run host-scripts/pre-build.sh}
+        published: "${HOST_DIFIT_PORT:-${DIFIT_PORT}}"
         protocol: tcp
         host_ip: 0.0.0.0
         mode: host
 
       # nginx (process-compose dashboard)
-      - target: 4802
-        published: "${MDC_PORT_NGINX_DASHBOARD:-4802}"
+      - target: ${PROCESS_COMPOSE_DASHBOARD_PORT:?run host-scripts/pre-build.sh}
+        published: "${HOST_PROCESS_COMPOSE_DASHBOARD_PORT:-${PROCESS_COMPOSE_DASHBOARD_PORT}}"
         protocol: tcp
         host_ip: 0.0.0.0
         mode: host
 
       # redisinsight
-      - target: 4803
-        published: "${MDC_PORT_REDISINSIGHT:-4803}"
+      - target: ${REDISINSIGHT_PORT:?run host-scripts/pre-build.sh}
+        published: "${HOST_REDISINSIGHT_PORT:-${REDISINSIGHT_PORT}}"
         protocol: tcp
         host_ip: 0.0.0.0
         mode: host
       
       # nginx (static-file-server)
-      - target: 4001
-        published: "${MDC_PORT_STATIC_FILE_SERVER:-4001}"
+      - target: ${STATIC_FILE_SERVER_PORT:?run host-scripts/pre-build.sh}
+        published: "${HOST_STATIC_FILE_SERVER_PORT:-${STATIC_FILE_SERVER_PORT}}"
         protocol: tcp
         host_ip: 0.0.0.0
         mode: host
@@ -229,8 +224,8 @@ services:
       # .mcp.json の oauth.callbackPort と同期すること
 
       # Slack MCP OAuth callback
-      - target: 3118
-        published: "${MDC_PORT_SLACK_MCP_OAUTH:-3118}"
+      - target: ${SLACK_MCP_OAUTH_PORT:?run host-scripts/pre-build.sh}
+        published: "${HOST_SLACK_MCP_OAUTH_PORT:-${SLACK_MCP_OAUTH_PORT}}"
         protocol: tcp
         host_ip: 0.0.0.0
         mode: host
@@ -252,6 +247,9 @@ services:
       - /run/lock
       - /tmp:exec
 
+    # 各サービスが読むポートの番号（<変数>=<番号>）
+    env_file:
+      - ports.env
     environment:
       - DEBUG_MODE=false  # true にするとデバッグモード
       - UNAME=${UNAME:-vscode}

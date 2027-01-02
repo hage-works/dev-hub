@@ -14,7 +14,7 @@
 #     ~/repos の各 symlink が root の中を指している（host-repos Feature）
 #
 # いま使っている clone とコンテナには触らない。一時フォルダに clone を作り、別の compose プロジェクト名
-# （mdc-verify--mdc）と別のポート（+300、code-server は 4335）で起動し、終わったら止めて消す。
+# （mdc-verify--mdc）と別のポート（ports.env の番号 + 300）で起動し、終わったら止めて消す。
 # 完成品のイメージ（mdc-features:local と pull したもの）は消さずに残す。
 #
 # 使い方（このリポジトリの clone のルートで）:
@@ -31,7 +31,6 @@ REPOSITORY_ROOT=$(cd "${SCRIPT_DIR}/../.." &>/dev/null && pwd)
 LOCAL_IMAGE="mdc-features:local"
 PROJECT="mdc-verify--mdc"
 PORT_OFFSET=300
-PORT_CODE_SERVER=$((4035 + PORT_OFFSET))
 # CLI が PATH に無いときに npx で使う版（prepare-mdc-image.sh と同じ版）
 DEVCONTAINER_CLI_VERSION="0.93.0"
 # Dev Container CLI 0.93.0 は compose で /tmp に置いた Dockerfile を使い、bake 経由の
@@ -109,6 +108,8 @@ git clone --quiet "${REPOSITORY_ROOT}" "${clone}"
 printf '%s\n' "${PROJECT}" > "${clone}/.devcontainer/mdc-compose-project-name"
 printf '%s\n' "${PORT_OFFSET}" > "${clone}/.devcontainer/mdc-port-offset"
 "${clone}/.devcontainer/host-scripts/setup.sh" >>"${log}" 2>&1
+PORT_CODE_SERVER="$(sed -n 's/^MDC_CODE_SERVER_PORT=//p' "${clone}/.devcontainer/ports.env")"
+PORT_CODE_SERVER=$((PORT_CODE_SERVER + PORT_OFFSET))
 echo "  一時の clone: ${clone}（compose プロジェクト ${PROJECT}、code-server はホストの ${PORT_CODE_SERVER}）"
 
 # 1行に1つずつ、イメージのレイヤー（diff ID）を出す
