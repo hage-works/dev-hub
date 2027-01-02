@@ -1,9 +1,9 @@
 {
   "features": {
     "ghcr.io/monolithic-dev-container/features/claude-remote-control:1": {
-      "version": "1.0.0",
-      "resolved": "ghcr.io/monolithic-dev-container/features/claude-remote-control@sha256:f8465e1b7d81254479407a662b76c1910a75193867b714ae3585d536527e2c50",
-      "integrity": "sha256:f8465e1b7d81254479407a662b76c1910a75193867b714ae3585d536527e2c50"
+      "version": "1.0.1",
+      "resolved": "ghcr.io/monolithic-dev-container/features/claude-remote-control@sha256:a02ea8a2cbc374c609de9e49986c0cbc52bf8db3f14a2eda578b3a155c8b5b06",
+      "integrity": "sha256:a02ea8a2cbc374c609de9e49986c0cbc52bf8db3f14a2eda578b3a155c8b5b06"
     },
     "ghcr.io/monolithic-dev-container/features/code-server:1": {
       "version": "1.0.0",
@@ -16,9 +16,9 @@
       "integrity": "sha256:5f6867bf87f7ce1b185aea3c4d5d3b99a98e4e02ad2c8f0415c09e2f1a5723ac"
     },
     "ghcr.io/monolithic-dev-container/features/workspace-repos:1": {
-      "version": "1.0.0",
-      "resolved": "ghcr.io/monolithic-dev-container/features/workspace-repos@sha256:41b334a9e63eab0079dcc82fa96f9765400beccddb85ca6285dc69e5a8a73e15",
-      "integrity": "sha256:41b334a9e63eab0079dcc82fa96f9765400beccddb85ca6285dc69e5a8a73e15"
+      "version": "1.0.1",
+      "resolved": "ghcr.io/monolithic-dev-container/features/workspace-repos@sha256:296f9516936ed094aeef816b59652f91b8df93d90a55deb197d4d99bbf692048",
+      "integrity": "sha256:296f9516936ed094aeef816b59652f91b8df93d90a55deb197d4d99bbf692048"
     }
   }
 }
